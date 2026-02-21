@@ -31,3 +31,22 @@ model Record {
   @@index([createdAt])
   @@index([score])
 }
+
+model Test_indexed {
+  id        String   @id @default(uuid())
+  name      String   @db.VarChar(100)
+  value     Int
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  @@index([value])
+  @@index([value, isActive])
+}
+
+model Test_unindexed {
+  id        String   @id @default(uuid())
+  name      String   @db.VarChar(100)
+  value     Int
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+}

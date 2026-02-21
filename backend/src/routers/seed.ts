@@ -3,7 +3,9 @@ import prisma from "../lib/prisma";
 
 const router = Router();
 
-const TARGET_COUNT = 500000;
+const TARGET_COUNT_RECORD = 500000;
+const TARGET_COUNT_TEST_INDEXED = 10000;
+const TARGET_COUNT_TEST_UNINDEXED = 10000;
 const BATCH_SIZE = 1000;
 
 function generateRandomRecord() {
@@ -24,14 +26,14 @@ router.post("/ensure-target", async (req, res) => {
   try {
     const currentCount = await prisma.record.count();
 
-    if (currentCount >= TARGET_COUNT) {
+    if (currentCount >= TARGET_COUNT_RECORD) {
       return res.json({
         message: "Already at or above 10k records",
         currentCount,
       });
     }
 
-    const remaining = TARGET_COUNT - currentCount;
+    const remaining = TARGET_COUNT_RECORD - currentCount;
 
     let inserted = 0;
 
@@ -56,6 +58,62 @@ router.post("/ensure-target", async (req, res) => {
       inserted,
       finalCount,
     });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({
+      message: "Internal Server Error",
+    });
+  }
+});
+
+router.delete("/clear-all", async (req, res) => {
+  try {
+    await prisma.record.deleteMany({});
+    return res.json({ message: "All records cleared" });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({
+      message: "Internal Server Error",
+    });
+  }
+});
+
+router.post("/populate-test-indexed", async (req, res) => {
+  try {
+    const data = Array.from({ length: TARGET_COUNT_TEST_INDEXED }, () => ({
+      name: `Name ${Math.random().toString(36).substring(7)}`,
+      value: Math.floor(Math.random() * 1000),
+      isActive: Math.random() > 0.5,
+    }));
+
+    await prisma.test_indexed.createMany({
+      data,
+      skipDuplicates: true,
+    });
+
+    return res.json({ message: "Test indexed records populated" });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({
+      message: "Internal Server Error",
+    });
+  }
+});
+
+router.post("/populate-test-unindexed", async (req, res) => {
+  try {
+    const data = Array.from({ length: TARGET_COUNT_TEST_UNINDEXED }, () => ({
+      name: `Name ${Math.random().toString(36).substring(7)}`,
+      value: Math.floor(Math.random() * 1000),
+      isActive: Math.random() > 0.5,
+    }));
+
+    await prisma.test_unindexed.createMany({
+      data,
+      skipDuplicates: true,
+    });
+
+    return res.json({ message: "Test unindexed records populated" });
   } catch (error) {
     console.error(error);
     return res.status(500).json({

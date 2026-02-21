@@ -27,7 +27,7 @@ export const stressTests: StressTest[] = [
     test_name: "Indexed Field (score > 950)",
     description:
       "Stress tests the indexed endpoint — should handle high concurrency efficiently thanks to the B-tree index.",
-    target_path: "/get/indexed?score=950",
+    target_path: "/api/v0/indexed?score=950",
     connections: 50,
     duration: 20,
     tag: "Indexing",
@@ -36,9 +36,30 @@ export const stressTests: StressTest[] = [
     test_name: "Non-Indexed Field (score_un_indexed > 950)",
     description:
       "Stress tests the non-indexed endpoint — full table scans under load reveal the cost of missing indexes.",
-    target_path: "/get/unindexed?score_un_indexed=950",
+    target_path: "/api/v0/unindexed?score_un_indexed=950",
     connections: 50,
     duration: 20,
     tag: "Indexing",
   },
+
+  // 2 seperate similar tables - one with index (MULTI COLUMN) and one without - to show the difference in performance under load. 
+  {
+    test_name: "Indexed Query (value ≥ 40 AND isActive = true)",
+    description:
+      "Stress tests the indexed endpoint — should handle high concurrency efficiently thanks to the multi-column index.",
+    target_path: "/api/v1/indexed/by-value-and-active",
+    connections: 50,
+    duration: 20,
+    tag: "Indexing - Multi Column",
+  },
+  {
+    test_name: "Non-Indexed Query (value ≥ 40 AND isActive = true)",
+    description:
+      "Stress tests the non-indexed endpoint — full table scans under load reveal the cost of missing indexes.",
+    target_path: "/api/v1/non-indexed/by-value-and-active",
+    connections: 50,
+    duration: 20,
+    tag: "Indexing - Multi Column",
+  },
+
 ];

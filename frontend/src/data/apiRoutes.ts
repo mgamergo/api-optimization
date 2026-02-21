@@ -28,7 +28,7 @@ export const apiRoutes: ApiRoute[] = [
     description:
       "Fetches all 1 000 000 records in a single query — no pagination or optimization.",
     method: "GET",
-    route: "/get/all",
+    route: "/api/v0/all",
     tag: "Baseline",
   },
   {
@@ -36,7 +36,7 @@ export const apiRoutes: ApiRoute[] = [
     description:
       "Offset-based pagination — fetches the first batch of 1,000 records ordered by createdAt DESC.",
     method: "GET",
-    route: "/get/paginated",
+    route: "/api/v0/paginated",
     query_params: [{ key: "page", value: "1" }],
     tag: "Pagination",
   },
@@ -45,7 +45,7 @@ export const apiRoutes: ApiRoute[] = [
     description:
       "Offset-based pagination — fetches the 5th batch to observe deeper-offset performance.",
     method: "GET",
-    route: "/get/paginated",
+    route: "/api/v0/paginated",
     query_params: [{ key: "page", value: "5" }],
     tag: "Pagination",
   },
@@ -54,7 +54,7 @@ export const apiRoutes: ApiRoute[] = [
     description:
       "Offset-based pagination — fetches the last batch to compare worst-case offset cost.",
     method: "GET",
-    route: "/get/paginated",
+    route: "/api/v0/paginated",
     query_params: [{ key: "page", value: "10" }],
     tag: "Pagination",
   },
@@ -63,7 +63,7 @@ export const apiRoutes: ApiRoute[] = [
     description:
       "Fetches records based on a non-indexed field to demonstrate worst-case performance.",
     method: "GET",
-    route: "/get/unindexed",
+    route: "/api/v0/unindexed",
     query_params: [{ key: "score_un_indexed", value: "950" }],
     tag: "Indexing",
   },
@@ -72,8 +72,40 @@ export const apiRoutes: ApiRoute[] = [
     description:
       "Fetches records with indexed score greater than 950 to demonstrate best-case performance.",
     method: "GET",
-    route: "/get/indexed",
+    route: "/api/v0/indexed",
     query_params: [{ key: "score", value: "950" }],
     tag: "Indexing",
+  },
+  {
+    api_name: "Indexed — Filter by Value",
+    description:
+      "Queries test_indexed table where value ≥ 40. Uses a B-tree index on the value column for fast lookups.",
+    method: "GET",
+    route: "/api/v1/indexed/by-value",
+    tag: "Single-Column Index",
+  },
+  {
+    api_name: "Non-Indexed — Filter by Value",
+    description:
+      "Queries test_unindexed table where value ≥ 40. No index — requires a full sequential scan.",
+    method: "GET",
+    route: "/api/v1/non-indexed/by-value",
+    tag: "Single-Column Index",
+  },
+  {
+    api_name: "Indexed — Filter by Value & Active",
+    description:
+      "Queries test_indexed table where value ≥ 40 AND isActive = true. Benefits from a multi-column index.",
+    method: "GET",
+    route: "/api/v1/indexed/by-value-and-active",
+    tag: "Multi-Column Index",
+  },
+  {
+    api_name: "Non-Indexed — Filter by Value & Active",
+    description:
+      "Queries test_unindexed table where value ≥ 40 AND isActive = true. No index — full table scan with two filter conditions.",
+    method: "GET",
+    route: "/api/v1/non-indexed/by-value-and-active",
+    tag: "Multi-Column Index",
   },
 ];
