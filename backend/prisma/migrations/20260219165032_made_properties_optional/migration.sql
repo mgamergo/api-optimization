@@ -1,0 +1,3 @@
+-- AlterTable
+ALTER TABLE "Record" ALTER COLUMN "category" DROP NOT NULL,
+ALTER COLUMN "status" DROP NOT NULL;
